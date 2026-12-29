@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: age-detection-api
+    runtime: python
+    region: singapore
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: API_TOKEN
+        sync: false
+      # Render-tuned limits for the 0.1 CPU / 512 MB Free instance.
+      - key: MAX_UPLOAD_BYTES
+        value: "8388608"
+      - key: MAX_IMAGE_PIXELS
+        value: "8000000"
+      - key: MAX_IMAGE_DIMENSION
+        value: "5000"
+      - key: ANALYSIS_MAX_DIMENSION
+        value: "1280"
+      - key: FACE_SCORE_THRESHOLD
+        value: "0.7"
+      - key: MIN_FACE_SIZE
+        value: "48"
+      - key: ALLOW_MULTIPLE_FACES
+        value: "false"
+      - key: MAX_CONCURRENT_INFERENCES
+        value: "1"
+      - key: DOCS_ENABLED
+        value: "true"
+      - key: LOG_LEVEL
+        value: "INFO"
