@@ -29,7 +29,11 @@ def test_valid_image_returns_exact_success_contract(
     response = post_image(client, data, headers=auth_headers)
 
     assert response.status_code == 200
-    assert response.json() == {"status": 1, "message": "", "data": {"age": 32}}
+    assert response.json() == {
+        "status": 1,
+        "message": "Age detected successfully.",
+        "data": {"age": 32},
+    }
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-request-id"]
@@ -51,7 +55,7 @@ def test_success_returns_detector_age_without_extra_fields(
 
     assert response.status_code == 200
     body = response.json()
-    assert body == {"status": 1, "message": "", "data": {"age": age}}
+    assert body == {"status": 1, "message": "Age detected successfully.", "data": {"age": age}}
     assert list(body) == ["status", "message", "data"]
     assert list(body["data"]) == ["age"]
 
@@ -239,7 +243,11 @@ def test_webp_image_is_accepted(
     )
 
     assert response.status_code == 200
-    assert response.json() == {"status": 1, "message": "", "data": {"age": 32}}
+    assert response.json() == {
+        "status": 1,
+        "message": "Age detected successfully.",
+        "data": {"age": 32},
+    }
     assert fake_detector.last_rgb is not None
     assert fake_detector.last_rgb.shape == (192, 256, 3)
 
@@ -385,3 +393,4 @@ def test_openapi_documents_image_field_and_both_statuses(client: TestClient) -> 
         "anyOf"
     ]
     assert {"type": "null"} in response_schema["properties"]["data"]["anyOf"]
+    assert response_schema["examples"][0]["message"] == "Age detected successfully."

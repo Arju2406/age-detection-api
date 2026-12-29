@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
+SUCCESS_MESSAGE = "Age detected successfully."
+
 
 class AgeData(BaseModel):
     age: int = Field(
@@ -17,7 +19,7 @@ class AgeResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"status": 1, "message": "", "data": {"age": 32}},
+                {"status": 1, "message": SUCCESS_MESSAGE, "data": {"age": 32}},
                 {
                     "status": 0,
                     "message": "No face detected in the image.",
@@ -38,8 +40,8 @@ class AgeResponse(BaseModel):
     )
     message: str = Field(
         description=(
-            "Empty string when status is 1. When status is 0, a human-readable reason "
-            "such as 'No face detected in the image.'"
+            "'Age detected successfully.' when status is 1. When status is 0, a "
+            "human-readable reason such as 'No face detected in the image.'"
         )
     )
     data: AgeData | None = Field(

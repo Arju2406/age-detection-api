@@ -66,7 +66,7 @@ def test_real_portrait_returns_age_and_exact_success_shape(real_client: TestClie
     body = response.json()
     assert set(body) == {"status", "message", "data"}
     assert body["status"] == 1
-    assert body["message"] == ""
+    assert body["message"] == "Age detected successfully."
     assert set(body["data"]) == {"age"}
     assert isinstance(body["data"]["age"], int)
     # Public-domain official portrait of Barack Obama (2012, age 51).
@@ -136,7 +136,7 @@ def test_real_two_faces_allowed_uses_largest_face(
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == 1
-    assert body["message"] == ""
+    assert body["message"] == "Age detected successfully."
     assert 35 <= body["data"]["age"] <= 55
 
 

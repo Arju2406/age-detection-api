@@ -12,14 +12,14 @@ A small, self-hosted FastAPI service that estimates the apparent age of the pers
 
 | Situation | HTTP status | Body |
 | --- | --- | --- |
-| One usable face found | `200` | `{"status": 1, "message": "", "data": {"age": 32}}` |
+| One usable face found | `200` | `{"status": 1, "message": "Age detected successfully.", "data": {"age": 32}}` |
 | Invalid image, no face, multiple faces, face too small, or unreadable face | `200` | `{"status": 0, "message": "<reason>", "data": null}` |
 | Missing or wrong token | `401` | `{"error": {"code": "unauthorized", "message": "Missing or invalid API token."}}` |
 | Missing `image` field or wrong field name | `422` | `{"error": {"code": "invalid_request", ...}, "details": [...]}` |
 | Upload larger than `MAX_UPLOAD_BYTES` | `413` | `{"error": {"code": "file_too_large", ...}}` |
 | Unexpected server failure | `500` | `{"error": {"code": "internal_error", ...}}` |
 
-Only `status: 1` means an age was estimated. Invalid images and invalid faces are **not** HTTP errors: they return HTTP `200` with `status: 0`, a human-readable `message`, and `data: null`. The success response contains exactly the keys `status`, `message`, and `data`, and `data` contains only `age` (a whole number from `0` to `80`).
+Only `status: 1` means an age was estimated. On success, `message` is always `"Age detected successfully."`. Invalid images and invalid faces are **not** HTTP errors: they return HTTP `200` with `status: 0`, a human-readable `message`, and `data: null`. The success response contains exactly the keys `status`, `message`, and `data`, and `data` contains only `age` (a whole number from `0` to `80`).
 
 ## Quick start
 
@@ -101,7 +101,7 @@ else:
 ```json
 {
   "status": 1,
-  "message": "",
+  "message": "Age detected successfully.",
   "data": { "age": 32 }
 }
 ```
@@ -207,7 +207,7 @@ Keep `.env` out of version control, terminate TLS at Render or your proxy, and r
 
 ## Accuracy and responsible use
 
-- **Age is an estimate, not a fact.** The model predicts apparent age from a 64×64 aligned face chip. Accuracy varies with age group, pose, expression, lighting, occlusion, image quality, filters, and demographic factors; children, teenagers, and elderly people are especially error-prone. The model's output range is capped at 80. Do not present results as verified age.
+- **Age is an estimate, not a fact.** The model predicts apparent age from a 64×64 aligned face chip. Accuracy varies with age group, pose, expression, lighting, occlusion (beard, moustache, glasses), image quality, filters, and demographic factors; children, teenagers, and elderly people are especially error-prone. Typical errors are several years, and individual errors of 10 years or more are common. The model's output range is capped at 80. Do not present results as verified age.
 - **Do not use it as the sole basis for high-impact decisions.** Age-restricted access, age verification, hiring, housing, credit, insurance, healthcare, education, immigration, or legal decisions need appropriate human review and compliant verification methods. This API is a heuristic screening tool.
 - **Biometric and privacy law applies.** Face images and estimated age can be personal or biometric data. Depending on where you and your users are (for example GDPR, BIPA, COPPA, CCPA/CPRA), you may need consent, notices, retention limits, a lawful basis, and a Data Protection Impact Assessment. The service stores nothing, but your application still needs a lawful pipeline around it.
 - **Bias and fairness.** Models trained on limited datasets can perform unevenly across skin tones, genders, ages, and ethnicities. Evaluate on a labeled sample that represents your users before rollout, and monitor for disparate error rates.

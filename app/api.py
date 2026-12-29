@@ -21,7 +21,7 @@ from .config import Settings
 from .detection import MODEL_NAME, AgeDetector, YunetDlibAgeDetector
 from .errors import AgeCheckError, ApiError, register_exception_handlers
 from .imaging import decode_image
-from .schemas import AgeData, AgeResponse, ErrorResponse
+from .schemas import SUCCESS_MESSAGE, AgeData, AgeResponse, ErrorResponse
 
 logger = logging.getLogger(__name__)
 
@@ -119,9 +119,10 @@ def create_app(
             "Estimates the apparent age of the single person in a JPEG, PNG, or WebP "
             "image using local face detection and age-estimation models. Authenticate "
             "with the static token in `Authorization: Bearer <token>` (or `X-API-Key`). "
-            "A usable face returns `status: 1`, an empty `message`, and `data.age`; an "
-            "invalid image or face returns HTTP 200 with `status: 0`, a reason in "
-            "`message`, and `data: null`. Uploads are processed in memory and never stored."
+            'A usable face returns `status: 1`, `message: "Age detected successfully."`, '
+            "and `data.age`; an invalid image or face returns HTTP 200 with `status: 0`, "
+            "a reason in `message`, and `data: null`. Uploads are processed in memory "
+            "and never stored."
         ),
         docs_url=docs_url,
         redoc_url=None,
@@ -163,9 +164,10 @@ def create_app(
             "Accepts one multipart file field named `image` containing a JPEG, PNG, or "
             "WebP (single-frame, up to the configured size limits). The file type is "
             "identified from its bytes. When exactly one usable face is found, returns "
-            '`status: 1`, `message: ""`, and `data: {"age": <int>}`. An invalid '
-            "image, no face, a too-small face, or multiple faces (by default) returns "
-            "HTTP 200 with `status: 0`, a reason in `message`, and `data: null`."
+            '`status: 1`, `message: "Age detected successfully."`, and '
+            '`data: {"age": <int>}`. An invalid image, no face, a too-small face, or '
+            "multiple faces (by default) returns HTTP 200 with `status: 0`, a reason in "
+            "`message`, and `data: null`."
         ),
         responses={
             200: {
@@ -229,6 +231,6 @@ def create_app(
             len(data),
             processing_ms,
         )
-        return AgeResponse(status=1, message="", data=AgeData(age=age))
+        return AgeResponse(status=1, message=SUCCESS_MESSAGE, data=AgeData(age=age))
 
     return app
